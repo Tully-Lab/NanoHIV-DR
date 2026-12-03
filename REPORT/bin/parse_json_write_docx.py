@@ -106,6 +106,10 @@ CLASS_NAMES = {
 }
 CLASS_ORDER = ["PI", "NRTI", "NNRTI", "INSTI"]
 
+# Drug classes reported but not analytically validated in NanoHIV-DR.
+# Their calls are flagged as experimental in the clinical report.
+EXPERIMENTAL_CLASSES = {"INSTI"}
+
 # HXB2 reference amino acids at surveillance drug-resistance positions.
 # Used by the codon-frequency section to report the full amino-acid
 # composition at each position directly from CodFreq, independent of the
@@ -586,7 +590,10 @@ def page2(doc, s):
         names = [n for n in all_drugs if (s["consensus_drugs"].get(n) or s["reads_drugs"].get(n) or {}).get("class", "Unknown") == klass]
         if not names:
             continue
-        doc.add_heading(CLASS_NAMES.get(klass, klass), level=2)
+        heading = CLASS_NAMES.get(klass, klass)
+        if klass in EXPERIMENTAL_CLASSES:
+            heading += " — EXPERIMENTAL (not validated)"
+        doc.add_heading(heading, level=2)
         table = doc.add_table(rows=1, cols=4)
         table.style = "Table Grid"
         for c, text in zip(table.rows[0].cells, ["Drug", "Consensus", "By-Reads", "Concordance"]):
@@ -599,6 +606,15 @@ def page2(doc, s):
             vals = [name, c.get("text") if c else "Not assessed", r.get("text") if r else "Not assessed", concordance(c, r)]
             for cell, value in zip(cells, vals):
                 set_cell_text(cell, value)
+        if klass in EXPERIMENTAL_CLASSES:
+            note = doc.add_paragraph()
+            run = note.add_run(
+                "Integrase strand-transfer inhibitor (INSTI) resistance calls are reported for "
+                "completeness but have NOT been analytically validated in NanoHIV-DR. They must "
+                "not be used for clinical decision-making and should be confirmed by a validated "
+                "method."
+            )
+            run.italic = True
 
 
 def page3(doc, s):
@@ -827,6 +843,10 @@ def main():
         if sid not in metadata:
             print(f"WARNING: no metadata for sample '{sid}'; skipping")
             continue
+        if reads.get(sid) is None:
+            print(f"WARNING: no By-Reads result (*.reads.json) matched sample '{sid}'; "
+                  f"read-level columns will show 'Not assessed'. "
+                  f"Available By-Reads keys: {sorted(reads) or 'none'}")
         s = normalise_sample(rec, reads.get(sid), metadata[sid])
         s["minor_threshold"] = args.minor_threshold
         if sid in codfreq_files:

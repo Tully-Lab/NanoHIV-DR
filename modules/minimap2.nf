@@ -47,7 +47,7 @@ process MINIMAP2 {
     script:
 
     def sample = reads.simpleName
-        .replaceFirst(/\.trimmed$/, '')
+        .replaceFirst(/_filtered$/, '')
 
     """
     set -euo pipefail
@@ -77,11 +77,19 @@ process MINIMAP2 {
     # Alignment
     # --------------------------------------------------------
 
+    # Exclude unmapped/secondary/supplementary reads (-F) and
+    # low-MAPQ alignments (-q) before sorting, so the consensus is
+    # built from primary, confidently-placed alignments only.
     minimap2 \
         -ax map-ont \
         -t ${task.cpus} \
         "${index}" \
         "${reads}" \
+        | samtools view \
+            -b \
+            -F ${params.sam_exclude_flags} \
+            -q ${params.min_mapq} \
+            - \
         | samtools sort \
             -@ ${task.cpus} \
             -o "${sample}.bam" \

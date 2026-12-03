@@ -14,7 +14,11 @@
 #   docker build -f Dockerfile.report -t nanohiv-dr-cpu:reportformatted .
 # ============================================================
 
-FROM --platform=linux/amd64 nanohiv-dr-cpu:latest
+# BASE_IMAGE lets CI layer the report code onto the just-built/published
+# base image (e.g. ghcr.io/tully-lab/nanohiv-dr:<version>); locally it
+# defaults to the image produced by `docker build -t nanohiv-dr-cpu:latest .`
+ARG BASE_IMAGE=nanohiv-dr-cpu:latest
+FROM --platform=linux/amd64 ${BASE_IMAGE}
 
 COPY REPORT /opt/REPORT
 

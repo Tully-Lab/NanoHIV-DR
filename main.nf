@@ -145,15 +145,6 @@ params.metadata_id_column = 'sample_id'
 
 
 /*
- * ============================================================
- * REPORTING
- * ============================================================
- */
-
-params.hiv_alignment =
-    "${baseDir}/references/HIV/HIV_aligned_references.fasta"
-
-
 /*
  * ============================================================
  * MODULES
@@ -856,10 +847,6 @@ Please supply exactly one input type.
          * ----------------------------------------------------
          */
 
-        human_reference = channel.value(
-            file(params.human_ref, checkIfExists: true)
-        )
-
         hiv_reference = channel.fromPath(
             params.hiv_ref,
             checkIfExists: true,
@@ -904,19 +891,24 @@ Please supply exactly one input type.
                 type: 'dir'
             )
 
-            dorado_model_input = channel.fromPath(
-                params.dorado_model,
-                checkIfExists: true
-            )
+            // Pass the model as a value: Dorado accepts a model NAME
+            // (downloaded at run time) or a local model directory path,
+            // so we must not fail on a bare name with checkIfExists.
+            dorado_model_input = channel.value(params.dorado_model)
 
             basecalled = DORADO_BASECALL(
                 pod5_input,
                 dorado_model_input
             )
 
+            // Demux emits one FASTQ per barcode; flatten the list and
+            // drop the 'unclassified' bin so each barcode runs as its
+            // own sample downstream (multi-barcode --pod5 runs).
             demultiplexed = DORADO_DEMUX(
                 basecalled
             )
+                .flatten()
+                .filter { !it.simpleName.toLowerCase().contains('unclassified') }
 
         } else {
 
@@ -947,6 +939,14 @@ Please supply exactly one input type.
         } else {
 
             log.info "SanitizeMe enabled: removing host reads"
+
+            // The human reference is only required (and only checked)
+            // when host removal is actually performed, so --skip_sanitize
+            // does not need it and no longer fails at start-up.
+            human_reference = channel.value(
+                file(params.human_ref, checkIfExists: true)
+            )
+
             reads_for_nanoq = SANITIZEME(
                 demultiplexed,
                 human_reference
