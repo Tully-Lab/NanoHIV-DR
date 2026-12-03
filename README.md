@@ -257,6 +257,7 @@ GPU use requires the host to expose its NVIDIA runtime to the container
 | `--ivar_min_quality` / `--ivar_threshold` / `--ivar_min_depth` | 15 / 0.5 / 20 | iVar consensus settings |
 | `--reads_min_prevalence` / `--reads_mixture_rate` / `--reads_min_codon_reads` / `--reads_min_position_reads` | 0.10 / 0.02 / 1 / 50 | Stanford HIVdb By-Reads (read-level) interpretation thresholds |
 | `--device` | `auto` | Dorado compute device (`auto`, `cpu`, `cuda:0`, …) |
+| `--logo` | `null` | Optional laboratory logo image for report headers; omit for an unbranded header (no Docker rebuild needed) |
 | `--threads` | 8 | Default CPU allocation for threaded processes |
 | `--image` / `--report_image` | GHCR `:1.0.0` / `:report-1.0.0` | Container images (override to use locally built tags) |
 
