@@ -798,6 +798,38 @@ For help:
 
     /*
      * --------------------------------------------------------
+     * CONTAINER ENGINE CHECK
+     * --------------------------------------------------------
+     *
+     * Every NanoHIV-DR process runs inside the project container,
+     * so a container engine must be enabled through a profile. If
+     * none is, Nextflow runs the process commands on the host and
+     * they fail with a cryptic 'micromamba: command not found'
+     * (exit 127). Fail fast with an actionable message instead.
+     */
+
+    if (!workflow.containerEngine) {
+
+        error """
+
+No container engine is enabled.
+
+NanoHIV-DR runs every process inside its container, so you must
+select a container engine with a profile:
+
+    -profile docker        (workstation / Docker Desktop)
+    -profile singularity   (HPC / Apptainer / Singularity)
+
+For example:
+
+    nextflow run main.nf -profile docker --stage ${params.stage} ...
+
+"""
+    }
+
+
+    /*
+     * --------------------------------------------------------
      * STAGE 1 — CONSENSUS
      * --------------------------------------------------------
      */
@@ -1212,16 +1244,41 @@ REPORT(
 }  // end Stage 2 report block
 
 
-/*
- * ========================================================
- * COMPLETION SUMMARY
- * ========================================================
+    /*
+     * ========================================================
+     * COMPLETION SUMMARY
+     * ========================================================
+     *
+     * Registered INSIDE the entry workflow so the strict Nextflow
+     * language parser accepts it (top-level statements are not
+     * allowed). The bare `workflow` identifier does not resolve
+     * inside this nested handler when it is invoked, so the metadata
+     * object is captured as a local (`wf`) at registration time;
+     * reading wf.success / wf.exitStatus off that captured object
+     * works, mirroring how completion_stage / completion_outdir are
+     * captured below.
      */
 
+    def wf = workflow
     def completion_stage = params.stage
     def completion_outdir = params.outdir
 
     workflow.onComplete {
+
+        if (!wf.success) {
+            println ""
+            println "============================================================"
+            println " NanoHIV-DR WORKFLOW FAILED"
+            println "============================================================"
+            println ""
+            println "Exit status: ${wf.exitStatus}"
+            println "The run did NOT complete successfully."
+            println "See the error above and the .nextflow.log file for details."
+            println ""
+            println "============================================================"
+            println ""
+            return
+        }
 
         println ""
         println "============================================================"
@@ -1232,12 +1289,6 @@ REPORT(
         println "Output directory:"
         println "    ${completion_outdir}"
         println ""
-
-        /*
-         * ----------------------------------------------------
-         * STAGE 1 COMPLETION MESSAGE
-         * ----------------------------------------------------
-         */
 
         if (completion_stage == 'consensus') {
 
@@ -1271,17 +1322,12 @@ REPORT(
             println ""
 
             println "    nextflow run main.nf \\"
+            println "        -profile docker \\"
             println "        --stage report \\"
             println "        --consensus ${completion_outdir}/05_consensus/consensus.fasta \\"
             println "        --metadata metadata.tsv \\"
             println "        --outdir ${completion_outdir}"
         }
-
-        /*
-         * ----------------------------------------------------
-         * STAGE 2 COMPLETION MESSAGE
-         * ----------------------------------------------------
-         */
 
         if (completion_stage == 'report') {
 
