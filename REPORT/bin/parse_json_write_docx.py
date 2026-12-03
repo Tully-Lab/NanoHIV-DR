@@ -16,8 +16,10 @@ from docx.shared import Cm, Inches, Pt
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPORT_DIR = SCRIPT_DIR.parent
-LOGO1 = REPORT_DIR / "logoUVRI.png"
-LOGO2 = REPORT_DIR / "logoCVR.png"
+# Laboratory logo for the report header, set from --logo at run time.
+# When None (the default) the header is unbranded (no logo), so the
+# pipeline works for any laboratory without rebuilding the image.
+LOGO = None
 
 import re as _re
 
@@ -500,8 +502,8 @@ def configure_document(doc, sample_id):
 
     left_p = left_cell.paragraphs[0]
     left_p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    if LOGO1.exists():
-        left_p.add_run().add_picture(str(LOGO1), width=Inches(2.2))
+    if LOGO is not None and Path(LOGO).exists():
+        left_p.add_run().add_picture(str(LOGO), width=Inches(2.2))
 
     right_p = right_cell.paragraphs[0]
     right_p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
@@ -809,10 +811,16 @@ def main():
     parser.add_argument("--fasta", help="Optional consensus FASTA (reserved for future callability QC)")
     parser.add_argument("--report-dir", help="DOCX output directory")
     parser.add_argument("--codfreq-dir", help="Directory of *.codfreq files for per-mutation prevalence")
+    parser.add_argument("--logo", help="Optional laboratory logo image for the report header; "
+                                       "omit for an unbranded header")
     parser.add_argument("--minor-threshold", type=float, default=0.01,
                         help="Minimum read fraction (0-1) for a non-reference amino acid to appear "
                              "in the codon-frequency section (default: 0.01 = 1%%)")
     args = parser.parse_args()
+
+    global LOGO
+    if args.logo:
+        LOGO = Path(args.logo)
 
     metadata = load_metadata(args.data)
     reads = load_reads_dir(args.reads_dir)

@@ -1,0 +1,3 @@
+Placeholder for the optional --logo input (see params.logo in nextflow.config).
+When --logo is not set, this file is staged into the REPORT process instead of a
+logo and the clinical-report header is rendered unbranded.

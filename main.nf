@@ -1234,12 +1234,19 @@ codfreq_for_report = codfreq_input
     .map { sample, cf -> cf }
     .collect()
 
+// Optional laboratory logo for report headers. When --logo is unset,
+// a placeholder is staged and the report header is unbranded.
+logo_input = params.logo ?
+    channel.value(file(params.logo, checkIfExists: true)) :
+    channel.value(file("${baseDir}/assets/NO_LOGO", checkIfExists: true))
+
 REPORT(
     consensus_input,
     validated_metadata,
     hivdb_consensus.json,
     reads_json_for_report,
-    codfreq_for_report
+    codfreq_for_report,
+    logo_input
 )
 }  // end Stage 2 report block
 

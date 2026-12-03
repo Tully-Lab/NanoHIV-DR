@@ -11,6 +11,7 @@ INFO=""
 HIVDB_JSON=""
 READS_DIR=""
 CODFREQ_DIR=""
+LOGO=""
 
 usage() {
 
@@ -34,7 +35,7 @@ Required:
 USAGE
 }
 
-while getopts ":hf:t:j:r:c:" opt; do
+while getopts ":hf:t:j:r:c:l:" opt; do
 
     case "$opt" in
 
@@ -61,6 +62,10 @@ while getopts ":hf:t:j:r:c:" opt; do
 
         c)
             CODFREQ_DIR="$OPTARG"
+            ;;
+
+        l)
+            LOGO="$OPTARG"
             ;;
 
         :)
@@ -209,7 +214,8 @@ echo "Generating clinical reports..."
     --output "$SUBTYPES" \
     --reports \
     --report-dir "$REPORT_DIR" \
-    ${CODFREQ_DIR:+--codfreq-dir "$CODFREQ_DIR"}
+    ${CODFREQ_DIR:+--codfreq-dir "$CODFREQ_DIR"} \
+    ${LOGO:+--logo "$LOGO"}
 
 if [[ -d "$REPORT_DIR" ]]; then
     mv "$REPORT_DIR" "$RESULTS/"

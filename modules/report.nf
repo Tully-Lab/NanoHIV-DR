@@ -17,11 +17,15 @@ process REPORT {
 
     path codfreq_files
 
+    path logo
+
     output:
 
     path "results_report"
 
     script:
+
+    def logo_arg = logo.name == 'NO_LOGO' ? '' : "-l ${logo}"
 
     """
     set -euo pipefail
@@ -47,6 +51,7 @@ process REPORT {
         -t "${metadata}" \
         -j "${consensus_json}" \
         -r hivdb_reads \
-        -c codfreq_reads
+        -c codfreq_reads \
+        ${logo_arg}
     """
 }
