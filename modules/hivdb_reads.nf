@@ -27,19 +27,19 @@ process HIVDB_READS {
     echo "CodFreq: ${codfreq}"
     echo ""
     echo "Parameters:"
-    echo "  Minimum prevalence:       10%"
-    echo "  Maximum mixture rate:      2%"
-    echo "  Minimum codon reads:       1"
-    echo "  Minimum position reads:   50"
+    echo "  Minimum prevalence:       ${params.reads_min_prevalence}"
+    echo "  Maximum mixture rate:     ${params.reads_mixture_rate}"
+    echo "  Minimum codon reads:      ${params.reads_min_codon_reads}"
+    echo "  Minimum position reads:   ${params.reads_min_position_reads}"
     echo ""
 
     cp -L "${codfreq}" input.codfreq
 
     micromamba run -n report sierrapy seqreads \
-        -p 0.10 \
-        -m 0.02 \
-        -d 1 \
-        -D 50 \
+        -p ${params.reads_min_prevalence} \
+        -m ${params.reads_mixture_rate} \
+        -d ${params.reads_min_codon_reads} \
+        -D ${params.reads_min_position_reads} \
         input.codfreq
 
     if [[ ! -s input.report.json ]]; then
