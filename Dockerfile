@@ -29,7 +29,8 @@
 #
 # ============================================================
 
-FROM mambaorg/micromamba:latest
+# Pinned by digest for reproducible builds (was mambaorg/micromamba:latest).
+FROM mambaorg/micromamba@sha256:e0a99b0f17a759e14c2f967dc0ca2d3a3c1ca3c62955f4d20bba770eaaf0184d
 
 # ============================================================
 # Base configuration
@@ -90,17 +91,18 @@ RUN apt-get update && \
 #
 # ============================================================
 
+# Versions pinned to those validated in the released build.
 RUN micromamba install -y \
     -n base \
     -c conda-forge \
     -c bioconda \
-        minimap2 \
-        samtools \
-        seqtk \
-        nanoq \
-        ivar \
-        bcftools \
-        pysam \
+        minimap2=2.31 \
+        samtools=1.24 \
+        seqtk=1.5 \
+        nanoq=0.10.0 \
+        ivar=1.4.4 \
+        bcftools=1.24 \
+        pysam=0.22.1 \
     && \
     micromamba clean --all --yes
 # ============================================================
@@ -164,10 +166,13 @@ RUN micromamba create -y \
 # Download CodFreq source
 # ============================================================
 
+# Pinned to a specific commit for reproducibility (was HEAD).
+ARG CODFREQ_COMMIT=d853e2ede00d74286df208defc9195effece117a
+
 RUN git clone \
-    --depth 1 \
-    https://github.com/hivdb/codfreq.git \
-    /tmp/codfreq
+        https://github.com/hivdb/codfreq.git \
+        /tmp/codfreq && \
+    git -C /tmp/codfreq checkout "${CODFREQ_COMMIT}"
 
 # ============================================================
 # CodFreq Python dependencies
@@ -311,7 +316,7 @@ RUN micromamba install -y \
     -n base \
     -c conda-forge \
     -c bioconda \
-        fastp \
+        fastp=0.23.4 \
     && \
     micromamba clean --all --yes
 

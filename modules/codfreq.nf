@@ -36,7 +36,7 @@ process CODFREQ {
     script:
 
     def sample = reads.simpleName
-        .replaceFirst(/\.trimmed$/, '')
+        .replaceFirst(/_filtered$/, '')
 
     """
     set -euo pipefail

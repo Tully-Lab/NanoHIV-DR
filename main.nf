@@ -145,15 +145,6 @@ params.metadata_id_column = 'sample_id'
 
 
 /*
- * ============================================================
- * REPORTING
- * ============================================================
- */
-
-params.hiv_alignment =
-    "${baseDir}/references/HIV/HIV_aligned_references.fasta"
-
-
 /*
  * ============================================================
  * MODULES
@@ -807,6 +798,38 @@ For help:
 
     /*
      * --------------------------------------------------------
+     * CONTAINER ENGINE CHECK
+     * --------------------------------------------------------
+     *
+     * Every NanoHIV-DR process runs inside the project container,
+     * so a container engine must be enabled through a profile. If
+     * none is, Nextflow runs the process commands on the host and
+     * they fail with a cryptic 'micromamba: command not found'
+     * (exit 127). Fail fast with an actionable message instead.
+     */
+
+    if (!workflow.containerEngine) {
+
+        error """
+
+No container engine is enabled.
+
+NanoHIV-DR runs every process inside its container, so you must
+select a container engine with a profile:
+
+    -profile docker        (workstation / Docker Desktop)
+    -profile singularity   (HPC / Apptainer / Singularity)
+
+For example:
+
+    nextflow run main.nf -profile docker --stage ${params.stage} ...
+
+"""
+    }
+
+
+    /*
+     * --------------------------------------------------------
      * STAGE 1 — CONSENSUS
      * --------------------------------------------------------
      */
@@ -856,10 +879,6 @@ Please supply exactly one input type.
          * ----------------------------------------------------
          */
 
-        human_reference = channel.value(
-            file(params.human_ref, checkIfExists: true)
-        )
-
         hiv_reference = channel.fromPath(
             params.hiv_ref,
             checkIfExists: true,
@@ -904,19 +923,24 @@ Please supply exactly one input type.
                 type: 'dir'
             )
 
-            dorado_model_input = channel.fromPath(
-                params.dorado_model,
-                checkIfExists: true
-            )
+            // Pass the model as a value: Dorado accepts a model NAME
+            // (downloaded at run time) or a local model directory path,
+            // so we must not fail on a bare name with checkIfExists.
+            dorado_model_input = channel.value(params.dorado_model)
 
             basecalled = DORADO_BASECALL(
                 pod5_input,
                 dorado_model_input
             )
 
+            // Demux emits one FASTQ per barcode; flatten the list and
+            // drop the 'unclassified' bin so each barcode runs as its
+            // own sample downstream (multi-barcode --pod5 runs).
             demultiplexed = DORADO_DEMUX(
                 basecalled
             )
+                .flatten()
+                .filter { !it.simpleName.toLowerCase().contains('unclassified') }
 
         } else {
 
@@ -947,6 +971,14 @@ Please supply exactly one input type.
         } else {
 
             log.info "SanitizeMe enabled: removing host reads"
+
+            // The human reference is only required (and only checked)
+            // when host removal is actually performed, so --skip_sanitize
+            // does not need it and no longer fails at start-up.
+            human_reference = channel.value(
+                file(params.human_ref, checkIfExists: true)
+            )
+
             reads_for_nanoq = SANITIZEME(
                 demultiplexed,
                 human_reference
@@ -1212,16 +1244,41 @@ REPORT(
 }  // end Stage 2 report block
 
 
-/*
- * ========================================================
- * COMPLETION SUMMARY
- * ========================================================
+    /*
+     * ========================================================
+     * COMPLETION SUMMARY
+     * ========================================================
+     *
+     * Registered INSIDE the entry workflow so the strict Nextflow
+     * language parser accepts it (top-level statements are not
+     * allowed). The bare `workflow` identifier does not resolve
+     * inside this nested handler when it is invoked, so the metadata
+     * object is captured as a local (`wf`) at registration time;
+     * reading wf.success / wf.exitStatus off that captured object
+     * works, mirroring how completion_stage / completion_outdir are
+     * captured below.
      */
 
+    def wf = workflow
     def completion_stage = params.stage
     def completion_outdir = params.outdir
 
     workflow.onComplete {
+
+        if (!wf.success) {
+            println ""
+            println "============================================================"
+            println " NanoHIV-DR WORKFLOW FAILED"
+            println "============================================================"
+            println ""
+            println "Exit status: ${wf.exitStatus}"
+            println "The run did NOT complete successfully."
+            println "See the error above and the .nextflow.log file for details."
+            println ""
+            println "============================================================"
+            println ""
+            return
+        }
 
         println ""
         println "============================================================"
@@ -1232,12 +1289,6 @@ REPORT(
         println "Output directory:"
         println "    ${completion_outdir}"
         println ""
-
-        /*
-         * ----------------------------------------------------
-         * STAGE 1 COMPLETION MESSAGE
-         * ----------------------------------------------------
-         */
 
         if (completion_stage == 'consensus') {
 
@@ -1271,17 +1322,12 @@ REPORT(
             println ""
 
             println "    nextflow run main.nf \\"
+            println "        -profile docker \\"
             println "        --stage report \\"
             println "        --consensus ${completion_outdir}/05_consensus/consensus.fasta \\"
             println "        --metadata metadata.tsv \\"
             println "        --outdir ${completion_outdir}"
         }
-
-        /*
-         * ----------------------------------------------------
-         * STAGE 2 COMPLETION MESSAGE
-         * ----------------------------------------------------
-         */
 
         if (completion_stage == 'report') {
 

@@ -8,7 +8,7 @@ process DORADO_BASECALL {
 
     input:
     path pod5_dir
-    path dorado_model
+    val dorado_model
 
     output:
     path "all_reads.bam"
