@@ -217,6 +217,22 @@ fi
 
 
 # ------------------------------------------------------------
+# Run-level aggregate summary (resistance matrix + HTML overview)
+# ------------------------------------------------------------
+
+echo "Generating run-level summary..."
+
+"${REPORT_PYTHON[@]}" \
+    "${script_dir}/bin/aggregate_report.py" \
+    --json "$JSON" \
+    --reads-dir "$READS_RESULTS" \
+    --data "$INFO" \
+    --report-subdir "$REPORT_DIR" \
+    --out-tsv "${RESULTS}/run_summary.tsv" \
+    --out-html "${RESULTS}/run_summary.html"
+
+
+# ------------------------------------------------------------
 # Preserve source inputs
 # ------------------------------------------------------------
 
