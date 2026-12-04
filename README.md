@@ -28,30 +28,30 @@ demultiplexes with Dorado) **or** already-basecalled FASTQ (which skips Dorado).
 
 ```mermaid
 flowchart TB
-    A["1 · Input: POD5 (raw) or FASTQ (basecalled)"]
+    A["1. Input<br/>POD5 (raw) or FASTQ (basecalled)"]
 
-    subgraph S1["STAGE 1 — Sequence processing (offline)"]
+    subgraph S1["Stage 1 — sequence processing (offline)"]
         direction TB
-        B["2 · Basecalling — Dorado (POD5 only)"]
-        C["3 · Demultiplexing — Dorado (POD5 only)"]
-        D["4 · Host-read removal — SanitizeMe<br/>optional: --skip_sanitize<br/>vs human_g1k_v37 (GRCh37)"]
-        E["5 · Quality & length filtering — NanoQ"]
-        F["6a · Alignment — minimap2 to HXB2 pol<br/>primary alignments, MAPQ >= 20"]
-        G["7a · Consensus — iVar<br/>depth-aware majority consensus"]
-        H["6b · Codon frequencies — CodFreq"]
+        B["2. Basecalling<br/>Dorado (POD5 only)"]
+        C["3. Demultiplexing<br/>Dorado (POD5 only)"]
+        D["4. Host-read removal<br/>SanitizeMe, optional<br/>(--skip_sanitize)"]
+        E["5. Quality & length filter<br/>NanoQ"]
+        F["6a. Alignment<br/>minimap2 to HXB2 pol<br/>primary, MAPQ ≥ 20"]
+        G["7a. Consensus<br/>iVar, depth-aware majority"]
+        H["6b. Codon frequencies<br/>CodFreq"]
         B --> C --> D --> E
         E --> F --> G
         E --> H
     end
 
-    CP(["CHECKPOINT · add sample metadata<br/>metadata_template.tsv to metadata.tsv"])
+    CP(["Checkpoint<br/>add sample metadata"])
 
-    subgraph S2["STAGE 2 — Clinical reporting (requires internet)"]
+    subgraph S2["Stage 2 — clinical reporting (online)"]
         direction TB
-        V["8 · Metadata validation<br/>consensus IDs match metadata"]
-        I["9a · Stanford HIVdb, consensus<br/>SierraPy (online service)"]
-        J["9b · Stanford HIVdb, By-Reads<br/>SierraPy (online service)"]
-        R["Reports: per-sample .docx<br/>+ run-level summary (TSV / HTML)"]
+        V["8. Metadata validation"]
+        I["9a. Stanford HIVdb — consensus<br/>SierraPy (online)"]
+        J["9b. Stanford HIVdb — by-reads<br/>SierraPy (online)"]
+        R["Reports<br/>per-sample .docx + run summary"]
         V --> I --> R
         V --> J --> R
     end
