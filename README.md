@@ -26,42 +26,9 @@ The pipeline runs in two stages, separated by a user checkpoint at which sample
 metadata are added. It accepts **either** raw POD5 signal (which it basecalls and
 demultiplexes with Dorado) **or** already-basecalled FASTQ (which skips Dorado).
 
-```mermaid
-flowchart TB
-    A["1. Input: POD5 (raw) or FASTQ (basecalled)"]
+![NanoHIV-DR workflow: two-stage pipeline from POD5/FASTQ input through consensus and codon-frequency analysis to Stanford HIVdb reporting](assets/workflow.png)
 
-    subgraph S1["Stage 1 — sequence processing (offline)"]
-        direction TB
-        B["2. Basecalling with Dorado (POD5 only)"]
-        C["3. Demultiplexing with Dorado (POD5 only)"]
-        D["4. Host-read removal with SanitizeMe (optional, --skip_sanitize)"]
-        E["5. Quality and length filtering with NanoQ"]
-        F["6a. Alignment to HXB2 pol with minimap2 (primary, MAPQ >= 20)"]
-        G["7a. Depth-aware majority consensus with iVar"]
-        H["6b. Codon frequencies with CodFreq"]
-        B --> C --> D --> E
-        E --> F --> G
-        E --> H
-    end
-
-    CP(["Checkpoint: add sample metadata"])
-
-    subgraph S2["Stage 2 — clinical reporting (online)"]
-        direction TB
-        V["8. Metadata validation"]
-        I["9a. Stanford HIVdb consensus via SierraPy (online)"]
-        J["9b. Stanford HIVdb by-reads via SierraPy (online)"]
-        R["Per-sample reports and run-level summary"]
-        V --> I --> R
-        V --> J --> R
-    end
-
-    A --> B
-    A -. "FASTQ skips steps 2-3" .-> E
-    G --> CP
-    CP --> V
-    H -. "codon-frequency files" .-> J
-```
+<!-- Diagram source: assets/workflow.mmd . Regenerate with: mmdc -i assets/workflow.mmd -o assets/workflow.png -t neutral -b white --scale 3 -->
 
 **Stage 1 — `consensus`** turns raw signal into consensus sequences and
 codon-frequency files: basecalling and demultiplexing (Dorado), optional
