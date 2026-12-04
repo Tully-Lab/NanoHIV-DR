@@ -28,30 +28,30 @@ demultiplexes with Dorado) **or** already-basecalled FASTQ (which skips Dorado).
 
 ```mermaid
 flowchart TB
-    A["1. Input<br/>POD5 (raw) or FASTQ (basecalled)"]
+    A["1. Input: POD5 (raw) or FASTQ (basecalled)"]
 
     subgraph S1["Stage 1 — sequence processing (offline)"]
         direction TB
-        B["2. Basecalling<br/>Dorado (POD5 only)"]
-        C["3. Demultiplexing<br/>Dorado (POD5 only)"]
-        D["4. Host-read removal<br/>SanitizeMe, optional<br/>(--skip_sanitize)"]
-        E["5. Quality & length filter<br/>NanoQ"]
-        F["6a. Alignment<br/>minimap2 to HXB2 pol<br/>primary, MAPQ ≥ 20"]
-        G["7a. Consensus<br/>iVar, depth-aware majority"]
-        H["6b. Codon frequencies<br/>CodFreq"]
+        B["2. Basecalling with Dorado (POD5 only)"]
+        C["3. Demultiplexing with Dorado (POD5 only)"]
+        D["4. Host-read removal with SanitizeMe (optional, --skip_sanitize)"]
+        E["5. Quality and length filtering with NanoQ"]
+        F["6a. Alignment to HXB2 pol with minimap2 (primary, MAPQ >= 20)"]
+        G["7a. Depth-aware majority consensus with iVar"]
+        H["6b. Codon frequencies with CodFreq"]
         B --> C --> D --> E
         E --> F --> G
         E --> H
     end
 
-    CP(["Checkpoint<br/>add sample metadata"])
+    CP(["Checkpoint: add sample metadata"])
 
     subgraph S2["Stage 2 — clinical reporting (online)"]
         direction TB
         V["8. Metadata validation"]
-        I["9a. Stanford HIVdb — consensus<br/>SierraPy (online)"]
-        J["9b. Stanford HIVdb — by-reads<br/>SierraPy (online)"]
-        R["Reports<br/>per-sample .docx + run summary"]
+        I["9a. Stanford HIVdb consensus via SierraPy (online)"]
+        J["9b. Stanford HIVdb by-reads via SierraPy (online)"]
+        R["Per-sample reports and run-level summary"]
         V --> I --> R
         V --> J --> R
     end
