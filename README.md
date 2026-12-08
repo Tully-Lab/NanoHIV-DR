@@ -1,5 +1,8 @@
 # NanoHIV-DR: Nanopore HIV-1 Drug Resistance Analysis Pipeline
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23402055.svg)](https://doi.org/10.5281/zenodo.23402055)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 NanoHIV-DR is a [Nextflow](https://www.nextflow.io/) pipeline for profiling HIV-1
 drug resistance from Oxford Nanopore sequencing of the *pol* gene. It takes raw
 POD5 signal (or basecalled FASTQ), performs quality control, host-read removal,
@@ -325,7 +328,7 @@ If you use NanoHIV-DR, please cite the software (Zenodo) and the preprint:
 
 - Bugembe DL, Ssemwanga D, Kaleebu P, Tully DC. *NanoHIV-DR: a Nextflow pipeline
   for consensus- and read-level HIV-1 pol drug-resistance genotyping from Oxford
-  Nanopore sequencing.* 2026. Zenodo. doi: [ADD ZENODO DOI]
+  Nanopore sequencing.* 2026. Zenodo. doi: [10.5281/zenodo.23402055](https://doi.org/10.5281/zenodo.23402055)
 - Software release: NanoHIV-DR v1.0.0, https://github.com/Tully-Lab/NanoHIV-DR
 
 ## Contact
