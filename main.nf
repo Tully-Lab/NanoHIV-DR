@@ -957,9 +957,9 @@ Please supply exactly one input type.
          * 3. SANITIZEME (optional)
          * ----------------------------------------------------
          *
-         * Host-read removal can be bypassed with --skip_sanitize,
-         * in which case the demultiplexed reads pass straight to
-         * NanoQ.
+         * Host-read removal is off by default (skip_sanitize = true);
+         * demultiplexed reads pass straight to NanoQ. Enable SanitizeMe
+         * with --skip_sanitize false (then --human_ref must be present).
          * ----------------------------------------------------
          */
 

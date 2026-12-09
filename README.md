@@ -127,13 +127,16 @@ nextflow run Tully-Lab/NanoHIV-DR -r v1.0.0 -profile docker \
     --dorado_model "$PWD/dna_r10.4.1_e8.2_400bps_sup@v5.2.0"
 ```
 
-Host removal is **on by default** and needs the human reference (see
-[Reference data](#reference-data)). For targeted *pol* amplicons, which are
-typically >95% viral, you can skip it and avoid the multi-GB genome:
+Host removal is **off by default** — demultiplexed reads pass straight to
+quality filtering, so no human reference is needed. For targeted *pol* amplicons,
+which are typically >95% viral, this is usually sufficient. To enable SanitizeMe
+host depletion (e.g. for whole-genome or less targeted input), pass
+`--skip_sanitize false` and supply the human reference (see
+[Reference data](#reference-data)):
 
 ```bash
 nextflow run Tully-Lab/NanoHIV-DR -r v1.0.0 -profile docker \
-    --stage consensus --pod5 data/pod5 --outdir results --skip_sanitize \
+    --stage consensus --pod5 data/pod5 --outdir results --skip_sanitize false \
     --dorado_model "$PWD/dna_r10.4.1_e8.2_400bps_sup@v5.2.0"
 ```
 
@@ -180,8 +183,9 @@ The small HIV references (`HXB2-pol` and its index, `HIV1.json`) are included
 under `references/HIV/`. Two large inputs are **not** shipped and are only needed
 for specific paths:
 
-**Human reference genome** — only when host removal is enabled (the default; not
-needed with `--skip_sanitize`). Place it at `references/Human/human_g1k_v37.fasta`:
+**Human reference genome** — only when host removal is enabled with
+`--skip_sanitize false` (off by default, so not needed for a standard run). Place
+it at `references/Human/human_g1k_v37.fasta`:
 
 ```bash
 mkdir -p references/Human
@@ -221,7 +225,7 @@ GPU use requires the host to expose its NVIDIA runtime to the container
 | `--outdir` | `results` | Output directory |
 | `--dorado_model` | `dna_r10.4.1_e8.2_400bps_sup@v5.2.0` | Path to the downloaded Dorado model directory |
 | `--kit_name` | `SQK-NBD114-96` | Nanopore barcoding kit |
-| `--skip_sanitize` | `false` | Skip SanitizeMe host-read removal (no human reference needed) |
+| `--skip_sanitize` | `true` | Skip SanitizeMe host-read removal (default; no human reference needed). Pass `--skip_sanitize false` to enable host depletion |
 | `--min_quality` / `--min_length` / `--max_length` | 15 / 800 / 1200 | NanoQ read filtering. The 800–1200 nt window suits ~1 kb *pol* amplicons; **near-full-length (~3 kb) amplicons are discarded unless you widen it** (e.g. `--max_length 12000`, as in the `test` profile) |
 | `--min_mapq` / `--sam_exclude_flags` | 20 / 2308 | minimap2/samtools alignment filtering (primary alignments, MAPQ ≥ 20) |
 | `--ivar_min_quality` / `--ivar_threshold` / `--ivar_min_depth` | 15 / 0.5 / 20 | iVar consensus settings |
